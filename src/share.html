@@ -3,11 +3,168 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Sharing...</title>
+  <title>Share to RecList</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <p>Forwarding your shared content...</p>
-  <p>If you see this page for more than a second, the app could not forward the share automatically.</p>
-  <p>Please try again or contact the teacher.</p>
+  <div class="container">
+    <h2>Share to RecList</h2>
+
+    <div id="noContent" style="display:none">
+      <p>No content to share. Use your browser's Share menu to send a link to RecList.</p>
+    </div>
+
+    <div id="shareContent">
+      <div id="sharePreview" class="share-preview"></div>
+
+      <div class="filters-section">
+        <p class="section-label">Tags:</p>
+        <div id="tagChips" class="chip-group"></div>
+      </div>
+
+      <form id="shareForm" method="POST">
+        <input type="hidden" name="title"        id="f-title">
+        <input type="hidden" name="text"         id="f-text">
+        <input type="hidden" name="url"          id="f-url">
+        <input type="hidden" name="thread"       id="f-thread">
+        <input type="hidden" name="tags"         id="f-tags">
+        <input type="hidden" name="htmlResponse" value="1">
+        <button type="submit" id="submitBtn" disabled>Send to RecList</button>
+      </form>
+
+      <p id="statusMsg" role="status" class="status-error" style="display:none"></p>
+    </div>
+  </div>
+
+  <script>
+    const sp = new URLSearchParams(location.search);
+    const shareData = {
+      title:  sp.get('title')  || '',
+      text:   sp.get('text')   || '',
+      url:    sp.get('url')    || '',
+      thread: sp.get('thread') || ''
+    };
+
+    if (!shareData.url && !shareData.title && !shareData.text) {
+      document.getElementById('noContent').style.display = '';
+      document.getElementById('shareContent').style.display = 'none';
+    }
+
+    function esc(str) {
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    // Show what's being shared
+    const preview = document.getElementById('sharePreview');
+    let ph = '';
+    if (shareData.title) ph += `<p><strong>${esc(shareData.title)}</strong></p>`;
+    if (shareData.url)   ph += `<p class="share-url">${esc(shareData.url)}</p>`;
+    if (shareData.text)  ph += `<p class="share-text">${esc(shareData.text)}</p>`;
+    preview.innerHTML = ph;
+
+    // Pre-populate hidden form fields
+    document.getElementById('f-title').value  = shareData.title;
+    document.getElementById('f-text').value   = shareData.text;
+    document.getElementById('f-url').value    = shareData.url;
+    document.getElementById('f-thread').value = shareData.thread;
+
+    function extractHashtags(text) {
+      return (text.match(/#(\w[\w-]*)/g) || []).map(t => t.replace('#', '').toLowerCase());
+    }
+
+    function getDomainTags(url, domainMap) {
+      if (!url) return [];
+      try {
+        const host = new URL(url).hostname.replace(/^www\./, '');
+        for (const [domain, tags] of Object.entries(domainMap)) {
+          if (host === domain || host.endsWith('.' + domain)) return tags;
+        }
+      } catch (e) {}
+      return [];
+    }
+
+    // Case-insensitive lookup: return the canonical tag from allowedTags, or null.
+    function canonicalize(tag, allowedTags) {
+      const lower = tag.toLowerCase();
+      return allowedTags.find(t => t.toLowerCase() === lower) || null;
+    }
+
+    let selectedTags = new Set();
+
+    // Default tag list used if Apps Script fetch fails
+    const FALLBACK_TAGS = [
+      'math','science','history','english','art','music','pe',
+      'technology','news','video','article','tool','fun','reading'
+    ];
+
+    function buildChips(allowedTags, domainMap) {
+      const hashTags   = extractHashtags(shareData.text + ' ' + shareData.title);
+      const domTags    = getDomainTags(shareData.url, domainMap);
+      const autoSelect = [...hashTags, ...domTags]
+        .map(t => canonicalize(t, allowedTags))
+        .filter(Boolean);
+      selectedTags     = new Set(autoSelect);
+
+      const chipsEl = document.getElementById('tagChips');
+      chipsEl.innerHTML = '';
+      allowedTags.forEach(tag => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip' + (selectedTags.has(tag) ? ' active' : '');
+        btn.textContent = tag;
+        btn.addEventListener('click', () => {
+          if (selectedTags.has(tag)) { selectedTags.delete(tag); btn.classList.remove('active'); }
+          else                       { selectedTags.add(tag);    btn.classList.add('active'); }
+          document.getElementById('f-tags').value = [...selectedTags].join(',');
+        });
+        chipsEl.appendChild(btn);
+      });
+
+      document.getElementById('f-tags').value = [...selectedTags].join(',');
+      document.getElementById('submitBtn').disabled = false;
+    }
+
+    async function init() {
+      const statusEl = document.getElementById('statusMsg');
+
+      // Load manifest to get Apps Script URL
+      let appsScriptUrl = null;
+      try {
+        const m = await fetch('../manifest.json').then(r => r.json());
+        appsScriptUrl = m.appsScriptUrl || null;
+        if (appsScriptUrl === '__APPS_SCRIPT_WEB_APP_URL__') appsScriptUrl = null;
+      } catch (e) {}
+
+      if (!appsScriptUrl) {
+        statusEl.textContent = 'App not configured. See setup instructions.';
+        statusEl.style.display = '';
+        buildChips(FALLBACK_TAGS, {});
+        document.getElementById('submitBtn').disabled = true;
+        return;
+      }
+
+      document.getElementById('shareForm').action = appsScriptUrl;
+
+      // Fetch allowed tags + domain map; fall back to defaults on error
+      let allowedTags = FALLBACK_TAGS;
+      let domainMap   = {};
+      try {
+        const tagsUrl = new URL(appsScriptUrl);
+        tagsUrl.searchParams.set('getTags', '1');
+        const tr = await fetch(tagsUrl.toString());
+        if (tr.ok) {
+          const td  = await tr.json();
+          allowedTags = td.allowedTags || allowedTags;
+          domainMap   = td.domainMap   || domainMap;
+        }
+      } catch (e) {}
+
+      buildChips(allowedTags, domainMap);
+    }
+
+    init();
+  </script>
 </body>
 </html>
