@@ -3,35 +3,47 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
+
     <!-- Favicon links (relative paths for GitHub Pages) -->
     <link rel="icon" type="image/png" href="assets/icons/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg" />
     <link rel="shortcut icon" href="assets/icons/favicon.ico" />
-    
+
     <!-- Apple Touch Icon -->
     <link rel="apple-touch-icon" sizes="180x180" href="/recommended-content-list/src/assets/icons/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-title" content="RecList" />
-    
+
     <!-- Manifest file (relative path so it works from the repo subpath) -->
     <link rel="manifest" href="../manifest.json">
     <meta name="description" content="Teacher recommended content, to extend learning.">
-    
+
     <!-- Theme color -->
     <meta name="theme-color" content="#2C7E34">
-    
+
     <!-- Styles -->
     <link rel="stylesheet" href="styles.css">
-    
+
     <title>RecList</title>
 </head>
 <body>
-        <div class="container">
-            <h1>Welcome to the PWA RecList</h1>
-            <p>This app shows curated links posted by the teacher.<br>Install the app for a better experience.</p>
-            <button id="installButton" style="display:none;" aria-hidden="true">Install RecList</button>
-            <div id="adminBadge" style="display:none; margin-top:12px; font-size:14px; color:#2C7E34;"><strong>Admin:</strong> <span id="adminEmail">(checking...)</span></div>
+    <div class="container">
+        <h1>RecList</h1>
+        <p>Links your teacher recommends.</p>
+        <button id="installButton" style="display:none;" aria-hidden="true">Install RecList</button>
+        <div id="adminBadge" style="display:none; margin-top:12px; font-size:14px; color:#2C7E34;">
+            <strong>Admin:</strong> <span id="adminEmail">(checking...)</span>
         </div>
+
+        <div class="filters-section">
+            <p class="section-label">Following:</p>
+            <div id="tagFilters" class="chip-group"></div>
+            <p class="filter-hint">Tap a tag to follow it. Preferences are saved on this device only.</p>
+        </div>
+
+        <div id="contentList" class="content-list">
+            <p class="empty-state">Loading...</p>
+        </div>
+    </div>
 
     <script src="app.js"></script>
 </body>

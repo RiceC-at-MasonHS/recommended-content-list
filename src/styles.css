@@ -8,6 +8,12 @@ body {
 h1 {
     text-align: center;
     color: #333;
+    margin-bottom: 4px;
+}
+
+h2 {
+    color: #333;
+    margin-bottom: 12px;
 }
 
 .container {
@@ -36,6 +42,11 @@ button:hover {
     background-color: #0056b3;
 }
 
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 #installButton {
     display: inline-block;
     width: auto;
@@ -45,4 +56,187 @@ button:hover {
     border-radius: 6px;
     font-size: 14px;
     margin-top: 12px;
+}
+
+/* --- Tag chips (filter + share confirmation) --- */
+
+.filters-section {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid #eee;
+}
+
+.section-label {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: bold;
+    color: #555;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.chip {
+    display: inline-block;
+    width: auto;
+    padding: 5px 12px;
+    margin: 0;
+    border-radius: 16px;
+    border: 2px solid #2C7E34;
+    background: white;
+    color: #2C7E34;
+    cursor: pointer;
+    font-size: 13px;
+    line-height: 1.4;
+    transition: background 0.15s, color 0.15s;
+}
+
+.chip:hover {
+    background: #e8f5e9;
+}
+
+.chip.active {
+    background: #2C7E34;
+    color: white;
+}
+
+.chip.active:hover {
+    background: #236329;
+}
+
+.filter-hint {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: #888;
+}
+
+/* --- Content cards --- */
+
+.content-list {
+    margin-top: 16px;
+}
+
+.content-card {
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: #fafafa;
+    transition: box-shadow 0.15s;
+}
+
+.content-card:hover {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.card-title {
+    margin: 0 0 6px;
+    font-size: 15px;
+    font-weight: bold;
+}
+
+.card-title a {
+    color: #2C7E34;
+    text-decoration: none;
+}
+
+.card-title a:hover {
+    text-decoration: underline;
+}
+
+.card-text {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: #555;
+    line-height: 1.5;
+}
+
+.card-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.card-date {
+    font-size: 12px;
+    color: #999;
+}
+
+.card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.tag-pill {
+    background: #e8f5e9;
+    color: #2C7E34;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.empty-state {
+    color: #999;
+    font-size: 14px;
+    text-align: center;
+    padding: 24px 0;
+}
+
+.link-btn {
+    display: inline;
+    width: auto;
+    background: none;
+    border: none;
+    color: #2C7E34;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    font-size: inherit;
+}
+
+.link-btn:hover {
+    background: none;
+    color: #236329;
+}
+
+/* --- Share confirmation page --- */
+
+.share-preview {
+    background: #f8f8f8;
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    word-break: break-word;
+}
+
+.share-preview p {
+    margin: 4px 0;
+}
+
+.share-url {
+    color: #666;
+    font-size: 12px;
+}
+
+.share-text {
+    color: #555;
+    font-size: 13px;
+}
+
+.status-error {
+    color: #c0392b;
+    font-size: 14px;
+    margin-top: 8px;
 }
