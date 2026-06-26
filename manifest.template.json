@@ -1,6 +1,7 @@
 {
   "name": "PWA Recommended Content List",
   "short_name": "RecList",
+  "appsScriptUrl": "__APPS_SCRIPT_WEB_APP_URL__",
   "start_url": "./src/index.html",
   "display": "standalone",
   "background_color": "#ffffff",
