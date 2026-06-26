@@ -1,8 +1,10 @@
-Apps Script deployment & usage (minimal MVP)
+Apps Script deployment & usage
 
 Goal
 - Accept share POSTs from the installed PWA and append rows to a Google Sheet.
-- Use domain-auth so only the teacher account can post.
+- Resolve tracker/aggregator URLs (Google News, bit.ly, etc.) to the real source URL at POST time.
+- Suggest tags from a bounded vocabulary; auto-detect likely tags from the shared URL's domain.
+- Serve the content list and tag config to the PWA front end.
 
 Setup
 1. Create a Google Sheet with headers (first row):
@@ -26,15 +28,33 @@ Testing
 - For initial tests, temporarily allow access to "Anyone, even anonymous" and use `curl` or Postman to POST to the exec URL.
 - When testing from the installed PWA on your phone, deploy with domain access and ensure you are signed into the school account in Chrome.
 
+Tag vocabulary
+- Edit `ALLOWED_TAGS` in Code.gs to match your courses and content types.
+- Edit `DOMAIN_TAG_MAP` to add domain → tag hints (e.g. 'desmos.com' → ['math', 'tool']).
+- Tag matching is case-insensitive; canonical casing is preserved from ALLOWED_TAGS.
+
+Nightly tag normalization (optional but recommended)
+1. In the Apps Script editor, go to Triggers (clock icon).
+2. Add trigger → function: `normalizeTagsNightly` → event source: Time-driven → Day timer → pick a time (e.g. 2–3 AM).
+3. This sweeps the sheet and strips any tags not in the current ALLOWED_TAGS, keeping data clean after vocabulary changes.
+
 Notes
 - The code uses `Session.getActiveUser().getEmail()` for authorization; this requires domain deployment and that the browser includes Google cookies.
-- The `doGet` endpoint returns JSON and supports `?tag=`, `?status=`, `?limit=`, and `?id=`.
-- The `doPost` endpoint supports `action=create` (default), `action=update`, and `action=delete`.
+- `doGet ?getTags=1` returns the allowed tag list and domain map (no auth required — config only).
+- `doGet ?status=published` returns the public content list for the student-facing PWA.
+- `doGet ?whoami=1` returns the caller's email and whether they are the teacher (used for admin badge).
+- `doPost` supports `action=create` (default), `action=update`, and `action=delete`.
+- Pass `htmlResponse=1` in a POST to receive an HTML success/error page instead of JSON — used by the share confirmation flow.
 
 Security
-- Prefer domain-auth deployment. If not possible, use "Execute as: Me" and require a shared secret token (pass securely and do not commit it).
+- Recommended deployment: "Execute as: User accessing the web app", "Who has access: Anyone (even anonymous)".
+  - Anonymous GET: returns published list and tag config (public read is intentional).
+  - Authenticated POST: `getActiveUser().getEmail()` is checked against TEACHER_EMAIL; anonymous POSTs are rejected.
+- Do not commit SHEET_ID or TEACHER_EMAIL to a public repo — set them as Script Properties instead (Project Settings → Script properties).
 
 Troubleshooting
-- If direct Share -> Apps Script POSTs fail, use the PWA fallback that posts to a local `/share` receiver; the service worker will forward the payload to the Apps Script endpoint.
+- URL unwrapping: if a Google News or short URL is not resolving, add its domain to TRACKER_DOMAINS in Code.gs.
+- Auth failures: ensure the teacher is signed into their school Google account in Chrome before sharing.
+- Tag not appearing: check that the tag exists in ALLOWED_TAGS with matching case; run normalizeTagsNightly manually to fix existing rows.
 
 End of file.
